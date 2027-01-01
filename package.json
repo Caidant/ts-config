@@ -34,7 +34,7 @@
     },
     "devDependencies": {
         "@caidant/prettier": "^1.0.1",
-        "@types/node": "^24.0.0",
+        "@types/node": "^26.6.12",
         "prettier": "^3.10.3",
         "typescript": "^7.1.2"
     },
