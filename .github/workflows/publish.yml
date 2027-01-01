@@ -1,0 +1,121 @@
+# Publishes the package to npmjs.com and creates a GitHub release with the changelog section
+# of the version as its notes.
+#
+# To release version 1.2.3:
+#   1. Set the `version` in package.json to 1.2.3, remove `(unreleased)` from the 1.2.3 section
+#      in CHANGELOG.md, commit and push
+#   2. git tag v1.2.3 && git push origin v1.2.3
+# The workflow fails if the tag, the package.json and the changelog don't match.
+#
+# It publishes with trusted publishing, so there is no npm token. The package on npmjs.com trusts
+# this repository and workflow file.
+name: Publish
+
+on:
+    push:
+        tags: ["v*"]
+
+concurrency:
+    group: publish
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            id-token: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - uses: pnpm/action-setup@v6
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+
+            - name: Check tag, version and changelog
+              run: |
+                  version="${GITHUB_REF_NAME#v}"
+                  echo "VERSION=$version" >> "$GITHUB_ENV"
+
+                  package=$(node -p "require('./package.json').version")
+                  if [ "$package" != "$version" ]; then
+                      echo "::error::The tag is $GITHUB_REF_NAME, but the version in package.json is $package"
+                      exit 1
+                  fi
+
+                  # The section of the version, with an ATX (# 1.0.0) or setext (1.0.0 + ===) heading
+                  awk -v version="$version" '
+                      function flush() { if (held) { if (found) print prev; held = 0 } }
+                      /^=+[ \t]*$/ && held && prev ~ /^[0-9]+\./ {
+                          split(prev, words, " "); found = (words[1] == version)
+                          if (found) heading = prev
+                          held = 0; next
+                      }
+                      /^# [0-9]+\./ {
+                          flush(); found = ($2 == version)
+                          if (found) heading = $0
+                          next
+                      }
+                      { flush(); prev = $0; held = 1 }
+                      END { flush(); print heading > "/dev/stderr" }
+                  ' CHANGELOG.md > "$RUNNER_TEMP/notes.md" 2> "$RUNNER_TEMP/heading"
+
+                  heading=$(cat "$RUNNER_TEMP/heading")
+                  if [ -z "$heading" ]; then
+                      echo "::error::CHANGELOG.md has no section for version $version"
+                      exit 1
+                  fi
+                  if [[ "$heading" == *"(unreleased)"* ]]; then
+                      echo "::error::Version $version is still marked as (unreleased) in CHANGELOG.md"
+                      exit 1
+                  fi
+                  if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+                      echo "::error::The CHANGELOG.md section for version $version is empty"
+                      exit 1
+                  fi
+
+            - run: pnpm install --frozen-lockfile
+
+            - run: pnpm lint
+
+            - run: pnpm test
+
+            - name: Publish to npmjs.com
+              run: |
+                  name=$(node -p 'require("./package.json").name')
+                  # A previous run may have published the package and failed to create the release
+                  if npm view "$name@$VERSION" version 2> /dev/null | grep -qxF "$VERSION"; then
+                      echo "::notice::$name@$VERSION is already published"
+                      exit 0
+                  fi
+
+                  tag=latest
+                  [[ "$VERSION" == *-* ]] && tag=next
+                  npm publish --ignore-scripts --tag "$tag"
+
+            - name: Create the GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+                      echo "::notice::The release $GITHUB_REF_NAME already exists"
+                      exit 0
+                  fi
+
+                  flags=()
+                  [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
+                  gh release create "$GITHUB_REF_NAME" \
+                      --repo "$GITHUB_REPOSITORY" \
+                      --verify-tag \
+                      --title "$GITHUB_REF_NAME" \
+                      --notes-file "$RUNNER_TEMP/notes.md" \
+                      "${flags[@]}"

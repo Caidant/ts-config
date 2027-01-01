@@ -1,0 +1,15 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    // A package which is published with its built files
+    "extends": "./node.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "rootDir": "${configDir}",
+        "outDir": "${configDir}/dist",
+        "declaration": true,
+        // every export declares its type, so that declarations can be built file by file
+        "isolatedDeclarations": true,
+        "sourceMap": true,
+        "rewriteRelativeImportExtensions": true
+    }
+}

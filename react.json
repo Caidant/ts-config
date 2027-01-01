@@ -1,0 +1,9 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    // React code which a bundler builds, e.g. a workspace package of a Next.js app
+    "extends": "./base.json",
+    "compilerOptions": {
+        "lib": ["ES2025", "DOM", "DOM.Iterable"],
+        "jsx": "react-jsx"
+    }
+}

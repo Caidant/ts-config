@@ -1,0 +1,42 @@
+{
+    "name": "@caidant/ts-config",
+    "version": "1.0.0",
+    "license": "Apache-2.0",
+    "description": "The TypeScript configurations of Caidant",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Caidant/ts-config.git"
+    },
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org"
+    },
+    "type": "module",
+    "exports": {
+        "./base.json": "./base.json",
+        "./node.json": "./node.json",
+        "./react.json": "./react.json",
+        "./next.json": "./next.json",
+        "./library.json": "./library.json"
+    },
+    "files": [
+        "*.json",
+        "CHANGELOG.md"
+    ],
+    "packageManager": "pnpm@11.5.2",
+    "scripts": {
+        "test": "node --test",
+        "format": "prettier --write .",
+        "lint": "prettier --check ."
+    },
+    "peerDependencies": {
+        "typescript": "^7.1.0"
+    },
+    "devDependencies": {
+        "@caidant/prettier": "^1.0.0",
+        "@types/node": "^24.0.0",
+        "prettier": "^3.10.3",
+        "typescript": "^7.1.2"
+    },
+    "prettier": "@caidant/prettier"
+}

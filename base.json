@@ -1,0 +1,30 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    // Only what differs from the defaults of TypeScript 7. `strict`, among others, is on already.
+    "compilerOptions": {
+        "target": "ES2025",
+        "lib": ["ES2025"],
+
+        // modules, as bundlers resolve them
+        "module": "preserve",
+        "moduleDetection": "force",
+        "resolveJsonModule": true,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "allowImportingTsExtensions": true,
+
+        // stricter than `strict`
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        // only syntax which Node.js can strip: no enums, namespaces or parameter properties
+        "erasableSyntaxOnly": true,
+
+        // speed
+        "incremental": true,
+        "skipLibCheck": true,
+        "noEmit": true
+    }
+}
