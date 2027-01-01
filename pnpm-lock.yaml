@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@caidant/prettier':
-        specifier: ^1.0.0
-        version: 1.0.0(postcss@8.5.35)(prettier@3.10.3)
+        specifier: ^1.0.1
+        version: 1.0.1(postcss@8.5.35)(prettier@3.10.3)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -60,8 +60,8 @@ packages:
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
-  '@caidant/prettier@1.0.0':
-    resolution: {integrity: sha512-+kO70AAZkef2GT9DrLPFvOsEcmOBPTiebR0ZHvGl8mm+6NJAOtq20QHQK58/4p9fa4rg/6qRp6KQF+i0WRsQfg==}
+  '@caidant/prettier@1.0.1':
+    resolution: {integrity: sha512-PbNZ2uZoVJ1FrjKw0E7+HZos5DhuLsR/lbvvqk/Fglin0EhfbbAOZhwkHkA737m+jgYQV9zq24JRm1IkEM+xNQ==}
     peerDependencies:
       prettier: ^3.10.0
 
@@ -352,7 +352,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
 
-  '@caidant/prettier@1.0.0(postcss@8.5.35)(prettier@3.10.3)':
+  '@caidant/prettier@1.0.1(postcss@8.5.35)(prettier@3.10.3)':
     dependencies:
       '@ianvs/prettier-plugin-sort-imports': 4.7.1(prettier@3.10.3)
       prettier: 3.10.3
